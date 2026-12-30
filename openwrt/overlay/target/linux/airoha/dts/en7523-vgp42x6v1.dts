@@ -26,6 +26,8 @@
 #include <dt-bindings/input/input.h>
 #include <dt-bindings/interrupt-controller/arm-gic.h>
 #include <dt-bindings/leds/common.h>
+#include <dt-bindings/phy/phy.h>
+#include <dt-bindings/phy/airoha,an7581-usb-phy.h>
 #include <dt-bindings/reset/airoha,en7523-reset.h>
 #include "en7523.dtsi"
 
@@ -130,6 +132,37 @@
 			 */
 			#optical-frontend-cells = <0>;
 		};
+	};
+
+	/*
+	 * Experimental USB 2.0 (xHCI + PHY), derived from vendor Slot A DTB
+	 * (xhci@1fab0000, usb_phy@1fad0000) and upstream an7581.dtsi / 220-07.
+	 * Omitting airoha,serdes-port registers USB 2.0 only and skips USB 3.0 SerDes.
+	 */
+	usb0_phy: phy@1fad0000 {
+		compatible = "airoha,an7581-usb-phy";
+		reg = <0x1fad0000 0x1000>;
+		airoha,usb2-monitor-clk-sel = <AIROHA_USB2_MONCLK_SEL1>;
+		#phy-cells = <1>;
+		status = "okay";
+	};
+
+	usb1_phy: phy@1fad1000 {
+		compatible = "airoha,an7581-usb-phy";
+		reg = <0x1fad1000 0x1000>;
+		airoha,usb2-monitor-clk-sel = <AIROHA_USB2_MONCLK_SEL2>;
+		#phy-cells = <1>;
+		status = "okay";
+	};
+
+	usb0: usb@1fab0000 {
+		compatible = "mediatek,mtk-xhci";
+		reg = <0x1fab0000 0x3e00>,
+		      <0x1fab3e00 0x100>;
+		reg-names = "mac", "ippc";
+		interrupts = <GIC_SPI 33 IRQ_TYPE_LEVEL_HIGH>;
+		phys = <&usb0_phy PHY_TYPE_USB2>, <&usb1_phy PHY_TYPE_USB2>;
+		status = "okay";
 	};
 
 	/*
